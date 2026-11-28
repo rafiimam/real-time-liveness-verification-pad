@@ -61,16 +61,18 @@ def create_session_record(
     transaction_amount: float | None = None,
     status: SessionStatus = SessionStatus.CREATED,
     high_value: bool = False,
+    purpose: str | None = None,
+    channel: str | None = None,
 ) -> dict:
     purge_expired_sessions()
-    session_id = str(uuid.uuid4())
+    sid = str(uuid.uuid4())
     nonce = secrets.token_hex(16)
     now = _now()
     amount = transaction_amount
     if amount is not None and amount >= float(os.getenv("HIGH_VALUE_AMOUNT", "100000")):
         high_value = True
     record = {
-        "session_id": session_id,
+        "session_id": sid,
         "account_id": account_id,
         "transaction_id": transaction_id,
         "transaction_amount": amount,
@@ -84,8 +86,10 @@ def create_session_record(
         "frame_timestamps": [],
         "high_value": high_value,
         "last_client_ts": None,
+        "purpose": purpose,
+        "channel": channel,
     }
-    _sessions[session_id] = record
+    _sessions[sid] = record
     return record
 
 
@@ -182,10 +186,24 @@ async def get_result(
     _auth: dict = Depends(require_api_auth),
 ):
     session = get_session(session_id)
-    if not session:
-        raise HTTPException(status_code=404, detail="Session not found")
-
-    if session["result"]:
+    if session and session.get("result"):
         return session["result"]
+    if session:
+        return VerificationResult(
+            session_id=session_id,
+            status=session["status"],
+            purpose=session.get("purpose"),
+            channel=session.get("channel"),
+        )
 
-    return VerificationResult(session_id=session_id, status=session["status"])
+    # Durable fallback: training_sessions store the final result JSON
+    try:
+        from app.db import training_store
+
+        stored = await training_store.get_result_by_session_id(session_id)
+        if stored:
+            return VerificationResult(**stored)
+    except Exception:
+        pass
+
+    raise HTTPException(status_code=404, detail="Session not found")

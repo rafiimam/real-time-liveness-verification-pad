@@ -17,7 +17,7 @@ logger = logging.getLogger(__name__)
 SAVE_TRAINING_DATA = os.getenv("SAVE_TRAINING_DATA", "true").strip().lower() in (
     "1", "true", "yes", "on",
 )
-SCREEN_SPOOF_THRESHOLD = float(os.getenv("SCREEN_SPOOF_THRESHOLD", "0.46"))
+SCREEN_SPOOF_THRESHOLD = float(os.getenv("SCREEN_SPOOF_THRESHOLD", "0.40"))
 
 
 def decode_image_b64(b64: str | None) -> np.ndarray | None:

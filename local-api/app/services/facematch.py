@@ -244,7 +244,7 @@ FACE_MATCH_FAIL_CLOSED = os.getenv("FACE_MATCH_FAIL_CLOSED", "true").strip().low
     "on",
 )
 
-INTERNAL_FACE_MATCH_THRESHOLD = float(os.getenv("INTERNAL_FACE_MATCH_THRESHOLD", "0.45"))
+INTERNAL_FACE_MATCH_THRESHOLD = float(os.getenv("INTERNAL_FACE_MATCH_THRESHOLD", "0.48"))
 
 # Provider codes
 PROVIDER_POLYGON = "polygon"
@@ -294,7 +294,7 @@ async def _call_provider(
 
     if account_id:
         r = await internal_facematch.match_live_to_account(
-            live_image, account_id, threshold=INTERNAL_FACE_MATCH_THRESHOLD
+            live_image, account_id, threshold=None
         )
         if r.get("error") != "no_templates":
             r["provider_used"] = PROVIDER_INTERNAL

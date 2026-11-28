@@ -29,6 +29,8 @@ class CreateSessionResponse(BaseModel):
 class VerificationResult(BaseModel):
     session_id: str
     status: SessionStatus
+    purpose: Optional[str] = None  # facematch | liveness | both
+    channel: Optional[str] = None  # cbs | nid | hris | null (= both bank channels)
     face_match: Optional[bool] = None
     face_match_confidence: Optional[float] = None
     nid_photo_match: Optional[bool] = None
@@ -46,9 +48,12 @@ class VerificationResult(BaseModel):
     composite_risk_score: Optional[float] = None
     is_approved: Optional[bool] = None
     reason_codes: Optional[list[str]] = None
+    # Customer-facing hint; SDK prefers this over raw reason_codes (CAPTURE_QUALITY retries).
+    user_message: Optional[str] = None
     capture_trust: Optional[str] = None  # live_ws | upload | unknown
     challenge: Optional[dict] = None  # step-up: {code, prompt}
     completed_at: Optional[datetime] = None
+    timing: Optional[dict] = None  # phase timings in ms (latency diagnostics)
 
 
 class GPUStreamResult(BaseModel):

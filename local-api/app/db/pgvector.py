@@ -417,27 +417,38 @@ async def replace_account_faceprints(
 async def list_faceprints_for_account(
     account_id: str,
     source: Optional[str] = None,
+    *,
+    sources: Optional[list[str]] = None,
+    include_reference_image: bool = True,
 ) -> list[dict]:
-    """List stored templates for an account (optionally filtered by source)."""
+    """List stored templates for an account (optionally filtered by source).
+
+    Matching only needs embeddings — set include_reference_image=False to avoid
+    pulling multi‑MB JPEG blobs (was adding ~5–10s per verify on busy accounts).
+    """
     if _db_available:
         pool = await get_pool()
         async with pool.acquire() as conn:
+            cols = (
+                "id, account_id, embedding, reference_image_b64, source, "
+                "face_index, provider_code, bbox, created_at"
+                if include_reference_image
+                else "id, account_id, embedding, source, face_index, provider_code, bbox, created_at"
+            )
+            params: list = [account_id]
+            where = "account_id = $1"
             if source:
-                rows = await conn.fetch(
-                    """SELECT id, account_id, embedding, reference_image_b64, source,
-                              face_index, provider_code, bbox, created_at
-                       FROM faceprints WHERE account_id = $1 AND source = $2
-                       ORDER BY face_index, created_at""",
-                    account_id, source,
-                )
-            else:
-                rows = await conn.fetch(
-                    """SELECT id, account_id, embedding, reference_image_b64, source,
-                              face_index, provider_code, bbox, created_at
-                       FROM faceprints WHERE account_id = $1
-                       ORDER BY source, face_index, created_at""",
-                    account_id,
-                )
+                where += " AND source = $2"
+                params.append(source)
+            elif sources:
+                where += f" AND source = ANY(${len(params) + 1}::text[])"
+                params.append(list(sources))
+            rows = await conn.fetch(
+                f"""SELECT {cols}
+                    FROM faceprints WHERE {where}
+                    ORDER BY source, face_index, created_at""",
+                *params,
+            )
             out = []
             for r in rows:
                 emb = r["embedding"]
@@ -458,7 +469,7 @@ async def list_faceprints_for_account(
                     "id": r["id"],
                     "account_id": r["account_id"],
                     "embedding": emb,
-                    "reference_image_b64": r["reference_image_b64"],
+                    "reference_image_b64": r["reference_image_b64"] if include_reference_image else None,
                     "source": r["source"],
                     "face_index": r["face_index"],
                     "provider_code": r["provider_code"],
@@ -470,6 +481,11 @@ async def list_faceprints_for_account(
     prints = _memory_faceprints.get(account_id, [])
     if source:
         prints = [p for p in prints if p.get("source") == source]
+    elif sources:
+        allow = set(sources)
+        prints = [p for p in prints if p.get("source") in allow]
+    if not include_reference_image:
+        prints = [{**p, "reference_image_b64": None} for p in prints]
     return list(prints)
 
 
@@ -557,22 +573,29 @@ async def match_embedding_to_account(
 
 
 async def get_reference_image_b64(account_id: str) -> Optional[str]:
-    """Get the reference image for face matching."""
+    """Get the reference image for face matching (prefer bank NID/CBS templates)."""
     if _db_available:
         pool = await get_pool()
         async with pool.acquire() as conn:
             row = await conn.fetchrow(
                 """SELECT reference_image_b64 FROM faceprints
-                   WHERE account_id = $1 AND reference_image_b64 IS NOT NULL
-                   ORDER BY created_at DESC LIMIT 1""",
+                   WHERE account_id = $1
+                     AND reference_image_b64 IS NOT NULL
+                     AND source = ANY($2::text[])
+                   ORDER BY CASE source WHEN 'nid' THEN 0 WHEN 'cbs_sign' THEN 1 ELSE 2 END,
+                            created_at DESC
+                   LIMIT 1""",
                 account_id,
+                ["nid", "cbs_sign"],
             )
         if row and row["reference_image_b64"]:
             return row["reference_image_b64"]
         return None
 
     prints = _memory_faceprints.get(account_id, [])
-    for fp in reversed(prints):
-        if fp.get("reference_image_b64"):
-            return fp["reference_image_b64"]
+    for preferred in ("nid", "cbs_sign"):
+        for fp in reversed(prints):
+            if fp.get("source") == preferred and fp.get("reference_image_b64"):
+                return fp["reference_image_b64"]
+    return None
     return None

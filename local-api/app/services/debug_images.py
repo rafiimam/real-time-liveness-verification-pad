@@ -13,7 +13,7 @@ import numpy as np
 
 logger = logging.getLogger(__name__)
 
-SHOW_DEBUG_IMAGES = os.getenv("SHOW_DEBUG_IMAGES", "true").strip().lower() in (
+SHOW_DEBUG_IMAGES = os.getenv("SHOW_DEBUG_IMAGES", "false").strip().lower() in (
     "1", "true", "yes", "on",
 )
 ASCII_WIDTH = int(os.getenv("ASCII_IMAGE_WIDTH", "64"))
@@ -32,21 +32,22 @@ def _to_ascii(image: np.ndarray, width: int = ASCII_WIDTH) -> str:
 
 
 def print_image_console(image: np.ndarray | None, title: str = "image") -> None:
-    """Print ASCII preview to console (always) and optionally open a GUI window."""
+    """Print ASCII preview / open viewer only when debug flags are on."""
     if image is None or getattr(image, "size", 0) == 0:
-        print(f"[IMAGE] {title}: <empty>", flush=True)
+        if SHOW_DEBUG_IMAGES:
+            print(f"[IMAGE] {title}: <empty>", flush=True)
         return
 
     h, w = image.shape[:2]
+    if not SHOW_DEBUG_IMAGES:
+        return
+
     print(f"\n[IMAGE] ===== {title} ({w}x{h}) =====", flush=True)
     try:
         print(_to_ascii(image), flush=True)
     except Exception as e:
         print(f"[IMAGE] ASCII preview failed: {e}", flush=True)
     print(f"[IMAGE] ===== end {title} =====\n", flush=True)
-
-    if not SHOW_DEBUG_IMAGES:
-        return
 
     def _open():
         try:

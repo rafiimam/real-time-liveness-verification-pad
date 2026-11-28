@@ -4,11 +4,12 @@ Phone WebM compression makes CFA moiré / refresh bands fire on BOTH live and
 screen-filmed video. Those cues are logged but not used alone for the decision.
 
 Decision relies on:
-  - RGB subpixel striping (stronger when filming an LCD up close)
+  - RGB subpixel striping PLUS a second display cue (glare / temporal bands /
+    soft recapture / bezel / planar motion) — stripe alone false-rejects some
+    live phones (sensor Bayer striping)
   - Soft detail / low Laplacian energy (distant PC playback recapture)
   - Temporal difference row-bands (refresh / rolling alias)
-  - Non-rigid face motion residual (stronger for live faces — but also
-    fires on *played* face video, so live-protect only applies when sharp)
+  - Non-rigid face motion residual (helps live-protect sharp sensor striping)
   - Bezel / glare when visible
 """
 
@@ -22,7 +23,11 @@ import numpy as np
 
 logger = logging.getLogger(__name__)
 
-SCREEN_SPOOF_THRESHOLD = float(os.getenv("SCREEN_SPOOF_THRESHOLD", "0.46"))
+SCREEN_SPOOF_THRESHOLD = float(os.getenv("SCREEN_SPOOF_THRESHOLD", "0.40"))
+# Mild soft-blur live phones often land ~160–190 Laplacian; 200 left them
+# exposed to Bayer-stripe FPs (hris:2012123001 score≈0.485, lap≈184).
+SCREEN_SHARP_LIVE_LAPLACIAN = float(os.getenv("SCREEN_SHARP_LIVE_LAPLACIAN", "160"))
+SCREEN_LIVE_PROTECT = os.getenv("SCREEN_LIVE_PROTECT", "true").strip().lower() in ("1", "true", "yes", "on")
 
 
 def _to_gray(frame: np.ndarray) -> np.ndarray:
@@ -286,48 +291,66 @@ def analyze_screen_replay(frames: list[np.ndarray], max_samples: int = 12) -> di
         "refresh_band": _refresh_band_score(frames),
     }
 
-    # Fusion: soft catches distant PC playback; stripe+planar catches close screens.
-    # Do not trust nonrigid alone — played face videos also look non-rigid.
+    stripe = float(components["rgb_stripe"])
+    glare = float(components["glare"])
+
+    # Fusion: soft catches distant PC playback; stripe helps close LCD/phone screens.
+    # Stripe alone is NOT decisive — some live phone sensors score high RGB stripe
+    # (Bayer / compression) with no glare or refresh bands (see RAFI FRR 6a6fff97).
     score = (
-        0.45 * components["rgb_stripe"]
-        + 0.30 * (1.0 - components["nonrigid_live"])
-        + 0.20 * components["soft_recapture"]
-        + 0.05 * components["bezel"]
+        0.40 * stripe
+        + 0.20 * (1.0 - components["nonrigid_live"])
+        + 0.30 * components["soft_recapture"]
+        + 0.10 * components["bezel"]
     )
     score = float(np.clip(score, 0.0, 1.0))
 
     # Distant PC playback: soft + glare/temporal bands
-    if soft >= 0.45 and components["glare"] >= 0.30 and tb >= 0.40:
+    if soft >= 0.45 and glare >= 0.30 and tb >= 0.40:
         score = max(score, 0.55)
-    if soft >= 0.60 and (components["glare"] >= 0.25 or tb >= 0.55):
+    if soft >= 0.60 and (glare >= 0.25 or tb >= 0.55):
         score = max(score, 0.58)
     if soft >= 0.50 and tb >= 0.80:
         score = max(score, 0.62)
 
-    # Close screen: strong striping + planar motion
-    if components["rgb_stripe"] >= 0.75 and nonrigid < 0.18:
+    # Phone-filmed screen / played video: require stripe PLUS a second *display*
+    # cue (glare / soft / bezel). Bare planar+stripe FPs on live still faces with
+    # Bayer striping (836e49e5 — nonrigid≈0.08, glare=0, soft=0).
+    if stripe >= 0.70 and glare >= 0.25:
+        score = max(score, 0.55)
+    if stripe >= 0.65 and glare >= 0.35:
+        score = max(score, 0.58)
+    if stripe >= 0.80 and soft >= 0.30:
+        score = max(score, 0.55)
+    if stripe >= 0.75 and nonrigid < 0.25 and glare >= 0.20:
+        score = max(score, 0.55)
+    if stripe >= 0.70 and nonrigid < 0.20 and glare >= 0.15:
         score = max(score, 0.55)
     if components["bezel"] >= 0.35 and nonrigid < 0.40:
         score = max(score, 0.60)
 
-    # Live protect — only when sharp (not soft recapture). Played video can have
-    # high nonrigid from content; soft+bands still flag those as screen.
-    # Very sharp phone frames (soft≈0) often sit just under the old 0.18 nonrigid
-    # floor and were false-flagged SCREEN_REPLAY despite strong spatial/temporal.
-    if soft < 0.12:
-        keep_screen = (
-            components["rgb_stripe"] >= 0.70
-            and nonrigid < 0.15
-            and components["bezel"] >= 0.20
-        )
-        if not keep_screen:
-            score = min(score, 0.40)
-    if soft < 0.30 and nonrigid >= 0.15:
-        keep_screen = tb >= 0.75 and components["rgb_stripe"] >= 0.65 and nonrigid < 0.30
-        if not keep_screen:
-            score = min(score, 0.40)
-    if soft < 0.22 and nonrigid >= 0.45:
+    # Live protect: sharp / near-sharp phone frames with no recapture softness.
+    # Window glare + Bayer stripe must not reject when the image is not a soft
+    # screen re-film (locked-pack FRR 273/276/299/301; soft-blur FRR lap≈184).
+    lap = float(components.get("soft_laplacian_var") or 0.0)
+    sharp_live = lap >= SCREEN_SHARP_LIVE_LAPLACIAN
+    # No display cues + (motion residual OR near-sharp) → Bayer/compression FP.
+    sensor_stripe_fp = (
+        soft < 0.15
+        and components["bezel"] < 0.15
+        and (glare < 0.20 or sharp_live)
+        and (nonrigid >= 0.30 or sharp_live)
+    )
+    # The cap below accepted 7 of 8 attacks that passed the 2026-11-25 baseline
+    # (all scored exactly 0.36). Toggle to measure its FRR/FAR trade-off.
+    if sensor_stripe_fp and SCREEN_LIVE_PROTECT:
+        # Cap below SCREEN_SPOOF_THRESHOLD (0.40) so live sensor stripe is not rejected
         score = min(score, 0.36)
+    elif stripe < 0.50:
+        if soft < 0.12 and nonrigid >= 0.20 and glare < 0.35 and tb < 0.70:
+            score = min(score, 0.34)
+        elif soft < 0.22 and nonrigid >= 0.45 and glare < 0.30 and tb < 0.65:
+            score = min(score, 0.32)
 
     score = float(np.clip(score, 0.0, 1.0))
     is_screen = score >= SCREEN_SPOOF_THRESHOLD

@@ -11,7 +11,9 @@ import numpy as np
 
 logger = logging.getLogger(__name__)
 
-BACKGROUND_TRAINING = os.getenv("BACKGROUND_TRAINING", "true").strip().lower() in (
+# Off by default. Even when on, results are only GPU *candidates*; production
+# changes solely through scripts/promote_checkpoint.py after held-out eval.
+BACKGROUND_TRAINING = os.getenv("BACKGROUND_TRAINING", "false").strip().lower() in (
     "1", "true", "yes", "on",
 )
 TRAIN_INTERVAL_SEC = int(os.getenv("TRAIN_INTERVAL_SEC", "300"))
