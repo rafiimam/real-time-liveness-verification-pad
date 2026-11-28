@@ -1,11 +1,13 @@
 import UIKit
 
-/// Translucent mask with a clear oval cutout — sized so a full face fits (matches Android).
+/// Translucent mask with a circular cutout — sized so a full face fits (SecureCheck / Android parity).
 final class FaceOvalOverlayView: UIView {
     enum BorderState {
         case idle
         case active
         case warning
+        case success
+        case fail
     }
 
     var borderState: BorderState = .idle {
@@ -43,27 +45,17 @@ final class FaceOvalOverlayView: UIView {
         let bottomSafe = max(bottomReserve, 120)
         let availH = max(h - topSafe - bottomSafe, h * 0.45)
 
-        var ovalW = w * 0.86
-        var ovalH = ovalW * (4.0 / 3.0)
-        if ovalH > availH * 0.92 {
-            let scale = (availH * 0.92) / ovalH
-            ovalW *= scale
-            ovalH *= scale
-        }
-        if ovalW > w * 0.92 {
-            let scale = (w * 0.92) / ovalW
-            ovalW *= scale
-            ovalH *= scale
-        }
+        var diameter = w * 0.86
+        if diameter > availH * 0.92 { diameter = availH * 0.92 }
+        if diameter > w * 0.92 { diameter = w * 0.92 }
 
         let cx = w / 2
         let cy = topSafe + availH * 0.48
-        ovalBounds = CGRect(x: cx - ovalW / 2, y: cy - ovalH / 2, width: ovalW, height: ovalH)
+        ovalBounds = CGRect(x: cx - diameter / 2, y: cy - diameter / 2, width: diameter, height: diameter)
 
         ctx.saveGState()
-        ctx.setFillColor(UIColor(red: 15 / 255, green: 20 / 255, blue: 25 / 255, alpha: 0.70).cgColor)
+        ctx.setFillColor(UIColor(red: 7 / 255, green: 18 / 255, blue: 16 / 255, alpha: 0.70).cgColor)
         ctx.fill(bounds)
-
         ctx.setBlendMode(.clear)
         ctx.fillEllipse(in: ovalBounds)
         ctx.restoreGState()
@@ -72,14 +64,20 @@ final class FaceOvalOverlayView: UIView {
         let lineWidth: CGFloat
         switch borderState {
         case .idle:
-            border = UIColor(red: 20 / 255, green: 184 / 255, blue: 166 / 255, alpha: 0.33)
+            border = UIColor(red: 45 / 255, green: 212 / 255, blue: 168 / 255, alpha: 0.33)
             lineWidth = 3
         case .active:
-            border = UIColor(red: 20 / 255, green: 184 / 255, blue: 166 / 255, alpha: 1)
+            border = UIColor(red: 45 / 255, green: 212 / 255, blue: 168 / 255, alpha: 1)
             lineWidth = 3.5
         case .warning:
-            border = UIColor(red: 245 / 255, green: 158 / 255, blue: 11 / 255, alpha: 1)
+            border = UIColor(red: 240 / 255, green: 198 / 255, blue: 116 / 255, alpha: 1)
             lineWidth = 3.5
+        case .success:
+            border = UIColor(red: 61 / 255, green: 214 / 255, blue: 140 / 255, alpha: 1)
+            lineWidth = 4
+        case .fail:
+            border = UIColor(red: 255 / 255, green: 107 / 255, blue: 107 / 255, alpha: 1)
+            lineWidth = 4
         }
         ctx.setStrokeColor(border.cgColor)
         ctx.setLineWidth(lineWidth)

@@ -1,0 +1,25 @@
+<!--
+    Add this <style> to your existing res/values/themes.xml (and res/values-night/themes.xml
+    if you have a separate night theme file), alongside your existing theme(s).
+    Do NOT replace your whole file — just add this new <style> block.
+-->
+<resources>
+
+    <!--
+        NoActionBar variant used specifically by MainActivity so the Toolbar
+        in activity_main.xml can be set as the support action bar without
+        conflicting with the window decor action bar.
+
+        Change the parent below to match your app's existing base theme family:
+          - If your app theme extends Theme.MaterialComponents.* -> keep as is
+          - If your app theme extends Theme.AppCompat.*         -> use Theme.AppCompat.DayNight.NoActionBar instead
+    -->
+    <style name="Theme.JamunaLiveness.NoActionBar" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/jamuna_primary</item>
+        <item name="colorPrimaryVariant">@color/jamuna_primary</item>
+        <item name="colorOnPrimary">@android:color/white</item>
+        <item name="android:statusBarColor">@color/jamuna_primary</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+
+</resources>

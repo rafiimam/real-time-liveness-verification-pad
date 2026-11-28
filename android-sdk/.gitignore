@@ -1,11 +1,264 @@
-/.gradle/
+# Catch all release/debug build folders
+**/release/
+**/debug/
 **/build/
-local.properties
-*.iml
-.idea/
-.cxx/
-captures/
+**/outputs/
+
+# Or specifically for sample-app
+sample-app/release/
+sample-app/build/
+sample-app/outputs/
+
+# Or catch all apk/aab outputs
+**/outputs/apk/
+**/outputs/aab/
+**/*.apk
+**/*.aab
+
+# Built application files
 *.apk
-*.aar
 *.ap_
+*.aab
 *.dex
+*.class
+
+# Java class files
+*.class
+
+# Generated files
+bin/
+gen/
+out/
+build/
+.gradle/
+gradle/
+gradlew
+gradlew.bat
+local.properties
+
+# Android Studio
+.idea/
+*.iml
+*.iws
+*.ipr
+*.swp
+*.swo
+*~
+.DS_Store
+.vscode/
+.cache/
+.externalNativeBuild/
+.cxx/
+
+# Gradle files
+*.log
+gradle-app.setting
+!gradle-wrapper.jar
+
+# Keystore files
+*.jks
+*.keystore
+*.key
+*.p12
+*.pem
+
+# Proguard output
+proguard/
+dump.txt
+mapping.txt
+seeds.txt
+usage.txt
+
+# Navigation editor
+.navigation/
+
+# Android Profiling
+*.hprof
+*.hprof.index
+
+# Firebase
+google-services.json
+GoogleService-Info.plist
+
+# Crashlytics
+com_crashlytics_export_strings.xml
+crashlytics.properties
+crashlytics-build.properties
+fabric.properties
+
+# Sentry
+sentry.properties
+.sentry-native/
+
+# Configuration files for version control
+*.properties
+!gradle.properties
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Local configuration
+local.properties
+keystore.properties
+debug.keystore
+release.keystore
+
+# OS generated files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Mac OS files
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+
+# Windows files
+*.dll
+*.exe
+*.so
+
+# Linux files
+*~
+
+# Kotlin
+*.kotlin_build
+.kotlin/
+
+# Navigation editor
+.navigation/
+
+# Test reports
+test-output/
+test-results/
+*.html
+
+# Performance
+perfdog/
+
+# NDK
+*.so
+*.dylib
+*.dll
+
+# Capture files
+*.capture
+*.trace
+
+# IDE specific
+.idea/
+.classpath
+.project
+.settings/
+.vscode/
+*.code-workspace
+
+# Build outputs
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+
+# Version control
+*.orig
+*.rej
+*.patch
+
+# Temporary files
+*.tmp
+*.temp
+*.cache
+*.bak
+*.backup
+
+# Module specific
+/app/release/
+/app/debug/
+/app/build/
+/module/build/
+
+# Test coverage
+coverage/
+*.ec
+
+# Logs
+*.log
+logs/
+
+# Dependency lock files
+*.lock
+gradle.lockfile
+
+# Kover
+.kover/
+
+# Detekt
+detekt/
+
+# Ktlint
+.ktlint/
+
+# AndroidX
+androidx/
+
+# JNI
+jni/
+jniLibs/
+
+# Firebase App Distribution
+firebase-app-distribution.json
+
+# Fastlane
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots
+fastlane/test_output
+fastlane/readme.md
+
+# Ruby (for Fastlane)
+Gemfile
+Gemfile.lock
+vendor/
+
+# Python (for build scripts)
+__pycache__/
+*.pyc
+
+# Node (for build tools)
+node_modules/
+npm-debug.log
+yarn-debug.log
+yarn-error.log
+package-lock.json
+yarn.lock
+
+# Maven
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/
+mvnw
+mvnw.cmd
+
+# Code coverage
+jacoco.exec
+html-report/
+coverage-report/
+
+# Other
+*.orig
+*.rej
+*.patch
+*.bak
+*.backup
+*~

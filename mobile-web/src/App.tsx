@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { captureFrameJpeg, openCamera, type FacingMode } from "./camera";
 import { startLiveVerification } from "./liveVerify";
+import { prepareIdentity } from "./prepareIdentity";
 import { defaultAccessToken, defaultApiUrl, type VerificationResult, type VerifyStep } from "./types";
 import "./App.css";
 
@@ -16,6 +17,14 @@ function flowIndex(step: VerifyStep): number {
   return 1;
 }
 
+function accountFromUrl(): string {
+  try {
+    return new URLSearchParams(window.location.search).get("account")?.trim() || "";
+  } catch {
+    return "";
+  }
+}
+
 export default function App() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -23,6 +32,8 @@ export default function App() {
   const autoStartRef = useRef<number | null>(null);
   const photoRef = useRef<string | null>(null);
   const stepUpUsedRef = useRef(false);
+  const prefetchRef = useRef<string | null>(null);
+  const prefetchTimerRef = useRef<number | null>(null);
 
   const [step, setStep] = useState<VerifyStep>("account");
   const [status, setStatus] = useState("Enter your account number to continue");
@@ -33,14 +44,53 @@ export default function App() {
   const [streamReady, setStreamReady] = useState(false);
   const [result, setResult] = useState<VerificationResult | null>(null);
   const [errorDetail, setErrorDetail] = useState<string | null>(null);
-  const [accountNumber, setAccountNumber] = useState("");
+  const [accountNumber, setAccountNumber] = useState(() => accountFromUrl());
   const [facing, setFacing] = useState<FacingMode>("user");
   const [challengePrompt, setChallengePrompt] = useState<string | null>(null);
+  const [identityReady, setIdentityReady] = useState(false);
 
   const apiUrl = defaultApiUrl();
   const accessToken = defaultAccessToken();
 
   photoRef.current = photoBase64;
+
+  const prefetchIdentity = useCallback(
+    (acctRaw: string) => {
+      const acct = acctRaw.trim();
+      if (!acct || acct.length < 6) return;
+      if (prefetchRef.current === acct) return;
+      prefetchRef.current = acct;
+      setIdentityReady(false);
+      void prepareIdentity({ apiUrl, accountNumber: acct, accessToken }).then((r) => {
+        if (prefetchRef.current !== acct) return;
+        setIdentityReady(!!r.ok);
+        if (r.ok) {
+          console.info(
+            `[prepare-identity] ok cache_hit=${r.cache_hit} prep_ms=${r.prep_ms}`,
+          );
+        } else {
+          console.warn("[prepare-identity] failed", r.error);
+          // allow retry on next trigger
+          prefetchRef.current = null;
+        }
+      });
+    },
+    [apiUrl, accessToken],
+  );
+
+  // Prefetch as soon as account is typed (or from ?account=) — before Start Test
+  useEffect(() => {
+    if (prefetchTimerRef.current != null) window.clearTimeout(prefetchTimerRef.current);
+    const acct = accountNumber.trim();
+    if (acct.length < 6) {
+      setIdentityReady(false);
+      return;
+    }
+    prefetchTimerRef.current = window.setTimeout(() => prefetchIdentity(acct), 400);
+    return () => {
+      if (prefetchTimerRef.current != null) window.clearTimeout(prefetchTimerRef.current);
+    };
+  }, [accountNumber, prefetchIdentity]);
 
   const startCamera = useCallback(async (mode: FacingMode = facing) => {
     try {
@@ -73,6 +123,7 @@ export default function App() {
     return () => {
       cleanupLiveRef.current?.();
       if (autoStartRef.current != null) window.clearTimeout(autoStartRef.current);
+      if (prefetchTimerRef.current != null) window.clearTimeout(prefetchTimerRef.current);
       const media = videoRef.current?.srcObject as MediaStream | null;
       media?.getTracks().forEach((t) => t.stop());
     };
@@ -88,9 +139,11 @@ export default function App() {
     setResult(null);
     setStep("photo");
     setGuide("Center your face, then take a photo");
-    setStatus("Starting camera…");
+    setStatus(identityReady ? "Starting camera…" : "Preparing identity + camera…");
+    // Fire/refresh prefetch in parallel with camera open
+    prefetchIdentity(acct);
     await startCamera("user");
-  }, [accountNumber, startCamera]);
+  }, [accountNumber, startCamera, prefetchIdentity, identityReady]);
 
   const flipCamera = async () => {
     if (step === "streaming" || step === "account") return;
@@ -110,7 +163,7 @@ export default function App() {
           ? challengePrompt
           : "Hold still — finishing as soon as it’s ready",
       );
-      setStatus("Connecting…");
+      setStatus(identityReady ? "Starting live check…" : "Connecting…");
       setProgress(5);
       setCountdown("");
       setResult(null);
@@ -200,7 +253,7 @@ export default function App() {
         },
       });
     },
-    [accountNumber, apiUrl, accessToken, challengePrompt],
+    [accountNumber, apiUrl, accessToken, challengePrompt, identityReady],
   );
 
   const takePhoto = useCallback(() => {
@@ -348,7 +401,13 @@ export default function App() {
           >
             Continue to liveness
           </button>
-          <p className="status account-status">{status}</p>
+          <p className="status account-status">
+            {accountNumber.trim().length >= 6
+              ? identityReady
+                ? "Identity ready — continue when you are."
+                : "Preparing bank records in the background…"
+              : status}
+          </p>
         </section>
       ) : (
         <>

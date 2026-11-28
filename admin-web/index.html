@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <title>SecureCheck Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=7" />
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+
+  <div id="login-view" class="login-view hidden">
+    <div class="login-card tilt-card">
+      <p class="brand">SecureCheck</p>
+      <h1>Admin panel</h1>
+      <p class="muted">Review liveness sessions, curate training labels, and clear noisy captures.</p>
+      <label for="api-key">Admin API key</label>
+      <input id="api-key" type="password" autocomplete="current-password" placeholder="ADMIN_API_KEY" />
+      <button id="login-btn" type="button">Sign in</button>
+      <p id="login-error" class="error" hidden></p>
+    </div>
+  </div>
+
+  <div id="app-view" class="app-view hidden">
+    <header class="topbar">
+      <div>
+        <p class="brand">SecureCheck</p>
+        <h1>Liveness review</h1>
+        <p class="muted top-sub">Curate LIVE / SPOOF samples for UAD training</p>
+      </div>
+      <div class="topbar-actions">
+        <button id="toggle-prod" type="button" class="ghost">Production bar</button>
+        <button id="logout-btn" type="button" class="ghost">Sign out</button>
+      </div>
+    </header>
+
+    <section class="prod-panel collapsed" id="prod-panel" hidden>
+      <h2>Production bar</h2>
+      <p class="muted">Close these one by one before go-live.</p>
+    </section>
+
+    <section class="stats" id="stats"></section>
+
+    <section class="logs-panel collapsed" id="logs-panel" hidden>
+      <div class="logs-head">
+        <h2>Recent verify logs</h2>
+        <button id="reload-logs" type="button" class="ghost">Reload</button>
+      </div>
+      <pre id="verify-logs" class="log-view">Loading…</pre>
+    </section>
+
+    <section class="toolbar glass">
+      <input id="search" type="search" placeholder="Search session, account, name…" />
+      <select id="filter-label">
+        <option value="">All labels</option>
+        <option value="real">Live (real)</option>
+        <option value="spoof">Spoof</option>
+        <option value="null">Unlabeled</option>
+      </select>
+      <select id="filter-approved">
+        <option value="">All decisions</option>
+        <option value="true">Approved</option>
+        <option value="false">Rejected</option>
+      </select>
+      <select id="filter-batch">
+        <option value="">All timing</option>
+        <option value="perfect">Perfect ≤8s</option>
+        <option value="good">Good ≤10s</option>
+        <option value="acceptable">Acceptable ≤12s</option>
+        <option value="slow">Slow ≤15s</option>
+        <option value="too_long">Too long &gt;15s</option>
+        <option value="unknown">Unknown</option>
+      </select>
+      <div class="view-toggle" role="group" aria-label="View mode">
+        <button type="button" id="view-cards" class="ghost active" title="Card grid">Cards</button>
+        <button type="button" id="view-table" class="ghost" title="Table list">Table</button>
+      </div>
+      <button id="refresh-btn" type="button">Refresh</button>
+    </section>
+
+    <div id="bulk-bar" class="bulk-bar glass hidden">
+      <span id="bulk-count">0 selected</span>
+      <button type="button" class="ok" id="bulk-live">Mark LIVE</button>
+      <button type="button" class="danger" id="bulk-spoof">Mark SPOOF</button>
+      <button type="button" class="danger ghost" id="bulk-delete">Delete</button>
+      <button type="button" class="ghost" id="bulk-clear">Clear</button>
+    </div>
+
+    <div class="layout">
+      <section class="list-panel glass">
+        <div class="list-head">
+          <label class="check-all">
+            <input type="checkbox" id="select-page" />
+            <span>Select page</span>
+          </label>
+          <div class="page-size">
+            <label for="page-size">Per page</label>
+            <select id="page-size">
+              <option value="12">12</option>
+              <option value="24" selected>24</option>
+              <option value="40">40</option>
+              <option value="60">60</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="session-cards" class="card-grid"></div>
+
+        <div class="table-wrap hidden" id="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="col-check"></th>
+                <th>ID</th>
+                <th>When</th>
+                <th>Account</th>
+                <th>Decision</th>
+                <th>Label</th>
+                <th>Time</th>
+                <th>Batch</th>
+                <th>Media</th>
+              </tr>
+            </thead>
+            <tbody id="session-rows"></tbody>
+          </table>
+        </div>
+
+        <div class="pager">
+          <button id="prev-btn" type="button" class="ghost">Prev</button>
+          <div id="page-numbers" class="page-numbers"></div>
+          <span id="page-info">—</span>
+          <button id="next-btn" type="button" class="ghost">Next</button>
+        </div>
+      </section>
+
+      <aside class="detail-panel glass" id="detail-panel">
+        <p class="muted empty-hint">Select a session card to inspect video, scores, and training labels.</p>
+      </aside>
+    </div>
+  </div>
+
+  <script src="app.js?v=7"></script>
+</body>
+</html>

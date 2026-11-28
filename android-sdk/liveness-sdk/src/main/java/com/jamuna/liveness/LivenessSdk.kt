@@ -4,6 +4,8 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import androidx.activity.result.contract.ActivityResultContract
+import androidx.annotation.OptIn
+import androidx.camera.core.ExperimentalGetImage
 import com.jamuna.liveness.model.LivenessRequest
 import com.jamuna.liveness.model.LivenessResult
 import com.jamuna.liveness.ui.LivenessActivity
@@ -30,12 +32,13 @@ import com.jamuna.liveness.ui.LivenessActivity
  * ```
  */
 object LivenessSdk {
-    const val VERSION = BuildConfig.SDK_VERSION
+    //const val VERSION = BuildConfig.SDK_VERSION
 
     const val EXTRA_REQUEST = "com.jamuna.liveness.EXTRA_REQUEST"
     const val EXTRA_RESULT = "com.jamuna.liveness.EXTRA_RESULT"
 
     class Contract : ActivityResultContract<LivenessRequest, LivenessResult>() {
+        @OptIn(ExperimentalGetImage::class)
         override fun createIntent(context: Context, input: LivenessRequest): Intent {
             return Intent(context, LivenessActivity::class.java).putExtra(EXTRA_REQUEST, input)
         }

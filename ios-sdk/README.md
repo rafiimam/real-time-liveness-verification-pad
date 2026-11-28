@@ -1,8 +1,17 @@
 # iOS Liveness SDK (v1.0.0)
 
-Native iOS client for Jamuna Liveness Verification. Same Decision API protocol and UI as the Android SDK (`WS /ws/live`).
+Native iOS client for Jamuna **SecureCheck** liveness. Same Decision API protocol and UX as the Android SDK and mobile-web (`WS /ws/live`).
 
-Public identifier is **account number**. UI: large face oval, aspect-fit camera (no digital zoom crop), SecureCheck chrome.
+Public identifier is **account number only** (API URL / key stay in host-app config, never shown in customer UI).
+
+### Product UX (parity with Android / web)
+
+- SecureCheck teal theme + account chip
+- Auto-capture when face is aligned (no Start tap required)
+- `/v1/prepare-identity` prefetch while camera warms up (faster connect)
+- Live stream JPEG **q0.80 @ 640px** (better screen-replay cues)
+- Early finish on server `can_finish` (~4s) — stop uploading, show “Checking…”
+- In-SDK **APPROVED / REJECTED** result card (match rows, Try again / Done)
 
 > XCFramework binaries must be built on a **Mac with Xcode**. Sources live in this folder so you can produce `LivenessSDK.xcframework` or consume via Swift Package Manager.
 
@@ -56,17 +65,19 @@ import LivenessSDK
 import UIKit
 
 func startLiveness(from vc: UIViewController, accountNumber: String) {
+    // Keep baseUrl + apiKey in your app config / secrets — never in customer UI
     let request = LivenessRequest(
-        baseUrl: "https://your-liveness-api.example.com",  // no trailing slash
-        apiKey: "liveness-pilot-key",
-        accountNumber: accountNumber
-        // transactionAmount: 150000,
-        // transactionId: "TXN-1"
+        baseUrl: ProcessInfo.processInfo.environment["LIVENESS_API_URL"]
+            ?? "https://your-liveness-api.example.com",
+        apiKey: ProcessInfo.processInfo.environment["LIVENESS_API_KEY"]
+            ?? "liveness-pilot-key",
+        accountNumber: accountNumber,
+        navTitle: "SecureCheck"
     )
     LivenessSDK.present(from: vc, request: request) { result in
         switch result {
-        case .approved(_, _, _, let codes, _, _, _, _, _, _, _, _):
-            print("APPROVED", codes)
+        case .approved(_, _, _, let codes, _, _, _, _, _, let name, _, _):
+            print("APPROVED", name ?? "", codes)
         case .rejected(_, _, _, let codes, _, let message, _, _, _, _, _, _):
             print("REJECTED", message ?? "", codes)
         case .error(let message):
@@ -76,6 +87,16 @@ func startLiveness(from vc: UIViewController, accountNumber: String) {
         }
     }
 }
+```
+
+### Sample harness
+
+`SampleApp/SampleViewController.swift` — account-number-only screen. Put API URL/key in `SampleConfig` (not in the UI).
+
+### Rebuild XCFramework after SDK changes
+
+```bash
+./Scripts/build_xcframework.sh
 ```
 
 ## Flow

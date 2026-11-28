@@ -1,28 +1,33 @@
 import Foundation
 
 /// Request to start a liveness session (mirrors Android `LivenessRequest`).
+/// `baseUrl` / `apiKey` are host-app secrets — never show them in customer UI.
 public struct LivenessRequest: Sendable {
     /// Decision API origin, e.g. `https://host` (no trailing slash).
     public var baseUrl: String
     /// Bearer / API key configured on the Decision API.
     public var apiKey: String
-    /// Customer account number — backend resolves NID + customer photo.
+    /// Customer account number — only field shown to the end user.
     public var accountNumber: String
     public var transactionAmount: Double?
     public var transactionId: String?
+    /// Optional nav brand title (defaults to SecureCheck).
+    public var navTitle: String?
 
     public init(
         baseUrl: String,
         apiKey: String,
         accountNumber: String,
         transactionAmount: Double? = nil,
-        transactionId: String? = nil
+        transactionId: String? = nil,
+        navTitle: String? = nil
     ) {
         self.baseUrl = baseUrl
         self.apiKey = apiKey
         self.accountNumber = accountNumber
         self.transactionAmount = transactionAmount
         self.transactionId = transactionId
+        self.navTitle = navTitle
     }
 }
 

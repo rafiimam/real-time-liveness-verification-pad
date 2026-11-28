@@ -1,0 +1,7 @@
+<!--
+    Add this <color> entry to your existing res/values/colors.xml
+    (alongside your other colors — don't replace the file).
+-->
+<resources>
+    <color name="jamuna_primary">#FF0E0B23</color>
+</resources>

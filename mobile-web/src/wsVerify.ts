@@ -33,14 +33,14 @@ export function startWsVerification(opts: {
     if (opts.getFrame) return opts.getFrame();
     const w = videoEl.videoWidth || 640;
     const h = videoEl.videoHeight || 480;
-    const maxW = 480;
+    const maxW = 640;
     const scale = Math.min(1, maxW / w);
     canvas.width = Math.round(w * scale);
     canvas.height = Math.round(h * scale);
     const ctx = canvas.getContext("2d");
     if (!ctx) return opts.photoBase64;
     ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
-    return canvas.toDataURL("image/jpeg", 0.68);
+    return canvas.toDataURL("image/jpeg", 0.82);
   };
 
   const wsUrl = withAccessToken(`${wsBaseFrom(base)}/ws/live`, token);
@@ -48,14 +48,25 @@ export function startWsVerification(opts: {
   let frameTimer: number | null = null;
   let maxTimer: number | null = null;
   let finished = false;
+  let streaming = false;
   let sessionNonce: string | null = null;
+
+  const stopStreaming = (statusMsg?: string) => {
+    streaming = false;
+    if (frameTimer != null) {
+      window.clearInterval(frameTimer);
+      frameTimer = null;
+    }
+    if (maxTimer != null) {
+      window.clearTimeout(maxTimer);
+      maxTimer = null;
+    }
+    if (statusMsg) handlers.onStatus(statusMsg);
+  };
 
   const cleanup = () => {
     finished = true;
-    if (frameTimer != null) window.clearInterval(frameTimer);
-    if (maxTimer != null) window.clearTimeout(maxTimer);
-    frameTimer = null;
-    maxTimer = null;
+    stopStreaming();
     videoEl.srcObject = null;
     try {
       ws.close();
@@ -77,6 +88,7 @@ export function startWsVerification(opts: {
         access_token: token || undefined,
         step_up_completed: !!opts.stepUpCompleted,
         challenge_round: !!opts.stepUpCompleted,
+        platform: "web",
       }),
     );
   };
@@ -92,12 +104,13 @@ export function startWsVerification(opts: {
 
     if (type === "ready") {
       sessionNonce = String(msg.nonce || "");
+      streaming = true;
       handlers.onStatus("Recording live…");
       const early = Number(msg.early_seconds) || 3.5;
       const maxSec = Number(msg.max_seconds) || MAX_CLIENT_SECONDS;
       const started = Date.now();
       frameTimer = window.setInterval(() => {
-        if (ws.readyState !== WebSocket.OPEN || finished) return;
+        if (!streaming || ws.readyState !== WebSocket.OPEN || finished) return;
         ws.send(
           JSON.stringify({
             type: "frame",
@@ -114,20 +127,27 @@ export function startWsVerification(opts: {
       }, Math.round(1000 / TARGET_FPS));
 
       maxTimer = window.setTimeout(() => {
-        if (finished || ws.readyState !== WebSocket.OPEN) return;
-        handlers.onStatus("Wrapping up…");
-        ws.send(JSON.stringify({ type: "end", nonce: sessionNonce }));
+        if (finished || !streaming) return;
+        stopStreaming("Wrapping up…");
+        if (ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify({ type: "end", nonce: sessionNonce }));
+        }
       }, maxSec * 1000);
     }
 
     if (type === "progress") {
       const frames = Number(msg.frames || 0);
-      handlers.onStatus(msg.can_finish ? "Almost done…" : `Live · ${frames} frames`);
-      if (msg.can_finish) handlers.onProgress(92, "Almost…");
+      if (msg.can_finish) {
+        // Stop uploads immediately — server already has enough; avoid PAD reuse miss
+        stopStreaming("Checking…");
+        handlers.onProgress(92, "Almost…");
+      } else {
+        handlers.onStatus(`Live · ${frames} frames`);
+      }
     }
 
     if (type === "status") {
-      handlers.onStatus(String(msg.message || "Checking…"));
+      stopStreaming(String(msg.message || "Checking…"));
       handlers.onProgress(96, "");
     }
 

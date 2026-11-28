@@ -1,8 +1,12 @@
 package com.jamuna.liveness.sample
 
+import android.annotation.SuppressLint
+import android.content.res.ColorStateList
+import android.graphics.Color
 import android.os.Bundle
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.graphics.toColorInt
 import com.jamuna.liveness.LivenessSdk
 import com.jamuna.liveness.model.LivenessRequest
 import com.jamuna.liveness.model.LivenessResult
@@ -23,15 +27,23 @@ class MainActivity : AppCompatActivity() {
         Toast.makeText(this, text.take(80), Toast.LENGTH_LONG).show()
     }
 
+    @SuppressLint("SetTextI18n")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        // Top navigation bar
+        setSupportActionBar(binding.toolbar)
+        supportActionBar?.setDisplayShowTitleEnabled(true)
+
         // Defaults for pilot — prefer HTTPS domain when nginx proxies to :8001
         binding.inputBaseUrl.setText("https://your-liveness-api.example.com")
         binding.inputApiKey.setText("liveness-pilot-key")
-        binding.inputAccount.setText("1234567890")
+        binding.inputAccount.setText("1102000097942")
+
+        binding.btnStart.setBackgroundColor("#FF0E0B23".toColorInt())
+        binding.btnStart.backgroundTintList = ColorStateList.valueOf("#0E0B23".toColorInt())
 
         binding.btnStart.setOnClickListener {
             val baseUrl = binding.inputBaseUrl.text?.toString()?.trim().orEmpty()
@@ -46,6 +58,12 @@ class MainActivity : AppCompatActivity() {
                     baseUrl = baseUrl,
                     apiKey = apiKey,
                     accountNumber = account,
+                    navTitle = "Liveness Detection",
+                    navBarColor = "#FF0E0B23".toColorInt(),//"#FFFFFFFF".toColorInt()
+                    darkMode = 1, //0 means light theme //1 means dark theme
+                    textColor = Color.WHITE,
+                    previewColor = Color.TRANSPARENT,
+                    maskColor = "#B30F1419".toColorInt(),//"#BFFFFFFF".toColorInt()
                 )
             )
         }
