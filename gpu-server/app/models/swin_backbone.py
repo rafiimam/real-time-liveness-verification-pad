@@ -103,6 +103,16 @@ class SwinLivenessModel(nn.Module):
                 blocks = getattr(stages[2], "blocks", None)
                 if blocks is not None and len(blocks) > 0:
                     return blocks
+
+        # timm FeatureListNet sometimes nests the stage list under a child.
+        for name, mod in root.named_modules():
+            if not (
+                name.endswith(("layers.2.blocks", "stages.2.blocks"))
+                or name.endswith(("layers_2.blocks", "stages_2.blocks"))
+            ):
+                continue
+            if len(mod) > 0:
+                return mod
         return None
 
     @staticmethod
@@ -191,55 +201,130 @@ class SwinLivenessModel(nn.Module):
 
 
 _model: SwinLivenessModel | None = None
+_candidate: SwinLivenessModel | None = None
+_candidate_path: str | None = None
+
+# Last load report per slot ("prod" / "candidate"), exposed on /health.
+LOAD_REPORTS: dict[str, dict] = {}
 
 
-def _load_compatible_state(model: nn.Module, state: dict, label: str = "checkpoint") -> tuple[int, int]:
-    """Load matching tensors only; skip size-mismatched keys (architecture upgrades)."""
+class CheckpointMismatchError(RuntimeError):
+    """Raised when a checkpoint does not cover the UAD head (random weights)."""
+
+
+def _strict_weights() -> bool:
+    import os
+
+    return os.getenv("STRICT_WEIGHTS", "true").strip().lower() in ("1", "true", "yes", "on")
+
+
+def _load_compatible_state(model: nn.Module, state: dict, label: str = "checkpoint") -> dict:
+    """Load matching tensors; report anything left at random init.
+
+    Shape-mismatched or absent UAD keys mean part of the spoof head runs on
+    random weights. That silently corrupts every spatial score, so in strict
+    mode (default) it is a hard error instead of a log line.
+    """
     current = model.state_dict()
     filtered = {}
-    skipped = 0
+    skipped: list[str] = []
     for k, v in state.items():
-        if k not in current:
-            skipped += 1
-            continue
-        if tuple(current[k].shape) != tuple(v.shape):
-            skipped += 1
+        if k not in current or tuple(current[k].shape) != tuple(v.shape):
+            skipped.append(k)
             continue
         filtered[k] = v
     missing, unexpected = model.load_state_dict(filtered, strict=False)
-    print(
-        f"[swin] {label}: loaded={len(filtered)} skipped={skipped} "
-        f"missing={len(missing)} unexpected={len(unexpected)}",
-        flush=True,
-    )
-    return len(filtered), skipped
+    # Backbone keys absent from a head-only checkpoint keep ImageNet weights
+    # (acceptable); UAD keys absent means a random head (not acceptable).
+    missing_uad = [k for k in missing if k.startswith("uad.")]
+    report = {
+        "path": label,
+        "loaded": len(filtered),
+        "skipped": len(skipped),
+        "missing": len(missing),
+        "missing_uad": len(missing_uad),
+        "missing_uad_sample": missing_uad[:8],
+        "skipped_sample": skipped[:8],
+        "unexpected": len(unexpected),
+        "ok": not missing_uad,
+    }
+    print(f"[swin] load report {report}", flush=True)
+    if missing_uad:
+        msg = (
+            f"[swin] {label}: {len(missing_uad)} UAD tensors not in checkpoint "
+            f"(e.g. {missing_uad[:3]}) — the spoof head would run on random weights. "
+            "Retrain/convert the checkpoint, or set STRICT_WEIGHTS=false to override."
+        )
+        if _strict_weights():
+            raise CheckpointMismatchError(msg)
+        print("WARNING " + msg, flush=True)
+    return report
 
 
-def _load_weights(model: SwinLivenessModel) -> None:
-    from app.config import SWIN_UAD_WEIGHTS
+def _load_weights(model: SwinLivenessModel, path: str, slot: str) -> None:
     import os
 
-    path = SWIN_UAD_WEIGHTS
     if not path or not os.path.isfile(path):
-        print(f"[swin] No checkpoint at {path!r} — using ImageNet backbone + random UAD head")
+        report = {"path": path, "ok": False, "error": "no_checkpoint"}
+        LOAD_REPORTS[slot] = report
+        msg = f"[swin] No checkpoint at {path!r} — UAD head would be random"
+        if _strict_weights():
+            raise CheckpointMismatchError(msg)
+        print("WARNING " + msg, flush=True)
         return
     state = torch.load(path, map_location=DEVICE, weights_only=True)
     if isinstance(state, dict) and "state_dict" in state:
         state = state["state_dict"]
-    _load_compatible_state(model, state, label=path)
+    try:
+        LOAD_REPORTS[slot] = _load_compatible_state(model, state, label=path)
+    except CheckpointMismatchError as e:
+        LOAD_REPORTS[slot] = {"path": path, "ok": False, "error": str(e)}
+        raise
+
+
+def _build(path: str, slot: str) -> SwinLivenessModel:
+    m = SwinLivenessModel(pretrained=True).to(DEVICE)
+    _load_weights(m, path, slot)
+    m.eval()
+    return m
 
 
 def get_swin_model() -> SwinLivenessModel:
     global _model
     if _model is None:
-        _model = SwinLivenessModel(pretrained=True).to(DEVICE)
-        _load_weights(_model)
-        _model.eval()
+        from app.config import SWIN_UAD_WEIGHTS
+
+        _model = _build(SWIN_UAD_WEIGHTS, "prod")
     return _model
 
 
 def reload_swin_model() -> SwinLivenessModel:
-    """Drop cached weights and reload from disk (after finetune)."""
+    """Drop cached weights and reload production from disk (after promote)."""
     global _model
     _model = None
     return get_swin_model()
+
+
+def load_candidate_model(path: str) -> SwinLivenessModel:
+    """Load a candidate checkpoint side-by-side with prod for shadow scoring."""
+    global _candidate, _candidate_path
+    _candidate = None
+    _candidate_path = None
+    _candidate = _build(path, "candidate")
+    _candidate_path = path
+    return _candidate
+
+
+def get_candidate_model() -> SwinLivenessModel | None:
+    return _candidate
+
+
+def candidate_path() -> str | None:
+    return _candidate_path
+
+
+def unload_candidate_model() -> None:
+    global _candidate, _candidate_path
+    _candidate = None
+    _candidate_path = None
+    LOAD_REPORTS.pop("candidate", None)
