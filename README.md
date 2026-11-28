@@ -1,119 +1,233 @@
-# Real-Time Liveness Verification & Presentation Attack Detection
+# Liveness Verification System
 
-A production-grade face verification system for high-value banking transactions: document/account-to-live face matching, spatial and temporal liveness detection, and presentation attack detection (PAD), served as a decoupled GPU inference backend with web, Android, and iOS clients.
+Real-time face matching + liveness detection for high-value banking transactions.
 
-> **Public version:** This repository is a sanitized copy of a system built for production banking use. All credentials, internal service addresses, and environment-specific configuration have been replaced with placeholders and environment variables. Model checkpoints are not included.
+## Architecture
 
-## Results (locked evaluation set)
+- **local-api/** — FastAPI decision engine (session, orchestration, WebSocket live stream)
+- **gpu-server/** — GPU inference (MTCNN, Swin+UAD, ArcFace, 3D ResNet)
+- **mobile-web/** — Mobile browser app for live 10s camera streaming
+- **scripts/** — Training, dataset merge, threshold calibration, smoke tests
 
-| Metric | Result |
-|---|---|
-| False Acceptance Rate (replay attacks) | **0.00%** (0/33) |
-| False Rejection Rate (genuine live captures) | **3.125%** (1/32) |
-| End-to-end verification latency | **~800 ms** (down from >5 s in the initial single-service design) |
+## Run commands (copy-paste)
 
-The evaluation set is small and pilot-stage by design: thresholds were calibrated against a locked replay set under a strict promotion rule (FAR must stay 0%, FRR ≤ 15%) before any model version was promoted. Per-session detail is in [`docs/pilot-metrics.md`](docs/pilot-metrics.md).
+### GPU inference — `localhost:8000`
 
-## How it works
+Project lives on `/var` (home was full). Prefer the real path; a symlink still exists at `/home/eai/LivenessVerification` → `/var/eai/LivenessVerification`.
 
-A verification session runs as a fail-closed cascade:
-
-1. **Reference resolution** — the account number is resolved to reference photos (document/NID photo and account photo) through core-banking and identity-verification services (env-configured).
-2. **Live capture** — the client streams ~10 seconds of camera frames over a WebSocket (`/ws/live`), or uploads a photo + video.
-3. **Liveness cascade** — three independent checks must all pass:
-   - *Spatial PAD* — Swin-B backbone with a UAD (uncertainty-aware) head, on MTCNN face crops
-   - *Temporal liveness* — 3D ResNet-18 over the frame sequence
-   - *Screen/replay detection* — spectral and motion cues for displayed-media attacks
-4. **Face matching** — ArcFace embeddings matched against the reference photos (pgvector store), with provider fallback. Matching is **fail-closed**: if every provider fails, the session is rejected, never approved.
-5. **Decision** — the decision API combines liveness and match results under session TTL, nonce, and authentication controls.
-
-Heavy PyTorch/CUDA inference (`gpu-server/`) is decoupled from the stateless asyncio decision gateway (`local-api/`), which is what brought end-to-end latency from over 5 seconds to roughly 800 ms.
-
-## Repository layout
-
-| Directory | Contents |
-|---|---|
-| `local-api/` | FastAPI decision engine — sessions, orchestration, WebSocket live stream, auth, pgvector faceprint store |
-| `gpu-server/` | GPU inference service — MTCNN detection, Swin-B + UAD spatial PAD, 3D ResNet-18 temporal model, ArcFace matching |
-| `mobile-web/` | Mobile browser client — live camera streaming over WebSocket (React + TypeScript + Vite) |
-| `mobile-web-legacy/` | Legacy upload-based web UI |
-| `android-sdk/` | Native Android liveness SDK (Kotlin) + sample app |
-| `ios-sdk/` | Native iOS liveness SDK (Swift) + sample app |
-| `scripts/` | Training (ArcFace / UAD / temporal), dataset preparation and merging, threshold calibration, pilot metrics, smoke tests |
-| `deploy/` | nginx reverse-proxy configuration for HTTPS deployment |
-| `docs/` | Pilot metrics and native SDK attestation notes |
-
-## Quick start (local development)
-
-Prerequisites: Python 3.11+, a CUDA GPU for the inference service, Node.js for the web client, Docker for Postgres (optional — the API falls back to an in-memory store).
+SSH as `eai`, then:
 
 ```bash
-# 1. Faceprint database (optional)
-docker compose up -d postgres
-
-# 2. GPU inference service
-cd gpu-server
-pip install -r requirements.txt
-uvicorn app.main:app --host 0.0.0.0 --port 8000
-
-# 3. Decision API
-cd local-api
-cp .env.example .env        # fill in your own values
-pip install -r requirements.txt
-uvicorn app.main:app --host 0.0.0.0 --port 8001
+cd /var/eai/LivenessVerification/gpu-server
+# stop whatever is on 8000 (if needed)
+fuser -k 8000/tcp 2>/dev/null || pkill -f "uvicorn app.main:app --host 0.0.0.0 --port 8000" || true
+# start detached so it survives SSH disconnect
+setsid .venv/bin/python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 \
+  >/tmp/gpu-8000.log 2>&1 < /dev/null &
+# check
+ss -lptn | grep 8000
+curl -sS http://127.0.0.1:8000/health
 ```
 
-- Health check: `http://127.0.0.1:8001/health`
-- Mobile live app: `http://127.0.0.1:8001/app/` (camera requires HTTPS or localhost)
-- Web client dev mode: `cd mobile-web && cp .env.example .env && npm install && npm run dev`
-
-### Development mode: liveness only
-
-Set `SKIP_FACE_MATCH=true` in `local-api/.env` to develop the liveness cascade without the face-matching providers. Approval then depends only on the liveness checks. **Never enable this in production.**
-
-## Training and calibration
-
-Training runs on the GPU host; checkpoints are loaded from `gpu-server/weights/` (not committed — see `.gitignore`).
+Foreground alternative (same host):
 
 ```bash
-# Prepare merged datasets (academic FAS datasets require registration)
+cd /var/eai/LivenessVerification/gpu-server
+source .venv/bin/activate
+uvicorn app.main:app --host 0.0.0.0 --port 8000
+```
+
+### Decision API — this machine `:8001`
+
+PowerShell from the repo:
+
+```powershell
+cd F:\Project\LivenessVerification\local-api
+# if port is stuck: find and kill the old process
+netstat -ano | findstr "LISTENING" | findstr ":8001"
+# Stop-Process -Id <PID> -Force
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 0.0.0.0 --port 8001 --env-file .env
+```
+
+### URLs after both are up
+
+| URL | Purpose |
+|-----|---------|
+| `http://127.0.0.1:8001/health` | Decision API health |
+| `http://127.0.0.1:8001/app/` | Mobile live web app |
+| `http://127.0.0.1:8001/admin-ui/` | Admin panel (sessions, labels, production bar) |
+| `http://localhost:8000/health` | GPU inference health |
+
+Admin key header: `X-Admin-Key: <ADMIN_API_KEY from local-api/.env>`. Never commit real keys.
+
+### Useful ops (same machines)
+
+```powershell
+# Locked live+replay audit (FAR/FRR ship gate)
+cd F:\Project\LivenessVerification\local-api
+.\.venv\Scripts\python.exe ..\scripts\run_locked_audit.py
+
+# Stage-3 spatial upgrade (do NOT pass --promote until audit ships)
+.\.venv\Scripts\python.exe ..\scripts\finetune_uad_from_db.py --train-stage3 --epochs 6 --lr 2e-5
+
+# Head-only incremental (legacy; usually not enough for live FRR)
+.\.venv\Scripts\python.exe ..\scripts\finetune_uad_from_db.py --human-labels-only --min-pk 273 --max-pk 304 --real-n 140 --spoof-ratio 0.8 --epochs 4 --lr 2e-5
+```
+
+**GPU memory note:** Qwen / `llama-server` on `:4002` can fill the card (~11GB). Pause it before finetune or TorchServe OCR (`:3333` / `text_recognizer`); resume after. Liveness on `:8000` and OCR share that GPU — keep only what you need.
+
+### Dev mode: liveness only
+
+Set in `local-api/.env`:
+
+```
+SKIP_FACE_MATCH=true
+```
+
+When enabled, face-match APIs are **not** called; `face_match` is always `true` and approval depends only on injection + spatial + temporal liveness. **Do not use in production.**
+
+## Mobile live stream (real environment)
+
+1. Open **`/app/`** on the phone (must be **HTTPS** when internet-exposed — browser camera requires secure context)
+2. Confirm API URL (defaults to same origin)
+3. **Open camera** → **Capture photo** → **Start 10s live stream**
+4. App sends JPEG frames over WebSocket `/ws/live` in real time
+5. Server returns match + liveness decision
+
+### Internet deploy (recommended)
+
+Expose the API with HTTPS (nginx + Let's Encrypt, Cloudflare Tunnel, or your reverse proxy).
+
+Example nginx: [`deploy/nginx-liveness.conf`](deploy/nginx-liveness.conf)
+
+Quick tunnel for testing:
+
+```bash
+cloudflared tunnel --url http://127.0.0.1:8001
+```
+
+### WebSocket protocol
+
+- `start` + reference `photo_base64`
+- many `frame` messages (~8 fps JPEG)
+- `end` → server replies with `result`
+
+## Training liveness models (GPU host)
+
+Untrained UAD / temporal heads produce near-random scores (real users often fail). Train on the GPU machine, then place checkpoints under `gpu-server/weights/`.
+
+### 1. Prepare data
+
+Academic FAS datasets need registration (`scripts/download_datasets.sh`). Layout:
+
+```
+/data/fas_merged/{real,spoof}/*.jpg
+/data/temporal_merged/{real,fake}/*.mp4
+```
+
+Merge helpers:
+
+```bash
 python scripts/merge_fas_dataset.py --sources /data/celeba_spoof /data/casia_fasd --output /data/fas_merged
 python scripts/merge_temporal_dataset.py --sources /data/replay_attack --output /data/temporal_merged
+```
 
-# Train spatial (Swin-B + UAD) and temporal (3D ResNet-18) models
-python scripts/train_uad.py --data-dir /data/fas_merged --output-dir gpu-server/weights --batch-size 32 --epochs 20 --finetune-epochs 10
-python scripts/train_temporal.py --data-dir /data/temporal_merged --output-dir gpu-server/weights --batch-size 8 --epochs 15
+Bootstrap pipeline data (replace before production):
 
-# Calibrate decision thresholds against a target FAR
-python scripts/calibrate_thresholds.py --fas-dir /data/fas_merged --temporal-dir /data/temporal_merged --gpu-url http://localhost:8000 --target-far 0.01
+```bash
+python scripts/prepare_bootstrap_dataset.py --output /data --n-images 2000 --n-videos 40
+```
+
+### 2. Train
+
+```bash
+cd gpu-server && source .venv/bin/activate
+
+python ../scripts/train_uad.py \
+  --data-dir /data/fas_merged \
+  --output-dir ./weights \
+  --batch-size 32 --epochs 20 --finetune-epochs 10
+
+python ../scripts/train_temporal.py \
+  --data-dir /data/temporal_merged \
+  --output-dir ./weights \
+  --batch-size 8 --epochs 15
+```
+
+Checkpoints loaded automatically on GPU API start:
+
+- `weights/swin_uad_finetuned.pth` (or `swin_uad_best.pth`)
+- `weights/temporal_3dcnn_best.pth`
+
+Override via `SWIN_UAD_WEIGHTS` / `TEMPORAL_WEIGHTS`.
+
+For **bootstrap** synthetic datasets (no real faces for MTCNN), start the GPU API with:
+
+```bash
+export USE_FACE_CROP=false
+uvicorn app.main:app --host 0.0.0.0 --port 8000
+```
+
+For production FAS face-crop datasets, keep the default `USE_FACE_CROP=true`.
+
+### 3. Calibrate thresholds
+
+```bash
+python scripts/calibrate_thresholds.py \
+  --fas-dir /data/fas_merged \
+  --temporal-dir /data/temporal_merged \
+  --gpu-url http://127.0.0.1:8000 \
+  --target-far 0.01
+```
+
+Copy recommended values into `local-api/.env`:
+
+```
+SPATIAL_LIVENESS_THRESHOLD=...
+TEMPORAL_LIVENESS_THRESHOLD=...
 ```
 
 ## API summary
 
 | Endpoint | Purpose |
-|---|---|
+|----------|---------|
 | `GET /app/` | Mobile live web app |
 | `WS /ws/live` | Real-time frame stream + decision (preferred) |
 | `POST /verify` | Photo + video upload (disable with `ALLOW_VERIFY_UPLOAD=false`) |
 | `POST /session/create` | Create session (API key / JWT) |
 | `POST /session/{id}/stream` | Upload recorded video |
 | `POST /auth/token/mint` | Mint short-lived JWT (admin key) |
-| `GET /auth/status` | Whether authentication is required |
+| `GET /auth/status` | Whether auth is required |
 
-## Security model
+## Android Liveness SDK
 
-- Face matching is **fail-closed** across all providers
-- Short-lived sessions (`SESSION_TTL_SECONDS=120`), request nonces, API-key/JWT authentication
-- Web capture is treated as soft trust; high-assurance deployments use the native SDKs with device attestation — see [`docs/native-sdk-attestation.md`](docs/native-sdk-attestation.md)
-- Production exposure requires, at minimum: `AUTH_REQUIRED=true`, `SKIP_FACE_MATCH=false`, `REQUIRE_SPATIAL=true`, `REQUIRE_TEMPORAL=true`, `FACE_MATCH_FAIL_CLOSED=true`, `REQUIRE_NONCE=true`, and HTTPS (see [`deploy/nginx-liveness.conf`](deploy/nginx-liveness.conf))
+Native Android client lives in [`android-sdk/`](android-sdk/). Public field is **account number**.
 
-## Limitations
+See [`android-sdk/README.md`](android-sdk/README.md) for integration (module / AAR / sample app).
 
-- Evaluation so far is pilot-scale (see the locked-set sizes above); larger, more diverse attack corpora are needed before general claims can be made.
-- Model checkpoints, training data, and the bank-side integration services are not part of this public copy; the training and calibration pipeline is included so the approach can be reproduced on public FAS datasets.
-- The Android/iOS SDKs expect a reachable decision-API deployment; the sample apps point at a placeholder host by default.
+See [docs/pilot-metrics.md](docs/pilot-metrics.md) and [docs/native-sdk-attestation.md](docs/native-sdk-attestation.md).
 
-## Author
+Required for pilot exposure:
 
-**MD. Rafi Imam** — Software Development Officer (AI & Automation)
-[Portfolio](https://rafiimam.github.io/Personal-website/) · [GitHub](https://github.com/rafiimam)
+- `AUTH_REQUIRED=true` + `API_KEY` / `ADMIN_API_KEY`
+- `SKIP_FACE_MATCH=false`, `REQUIRE_SPATIAL=true`, `REQUIRE_TEMPORAL=true`
+- `FACE_MATCH_FAIL_CLOSED=true`, `REQUIRE_NONCE=true`, `SESSION_TTL_SECONDS=120`
+- HTTPS via [deploy/nginx-liveness.conf](deploy/nginx-liveness.conf)
+- Mobile app: Settings → API key, or open `/app/?key=YOUR_API_KEY`
+
+```powershell
+# FAR/FRR on labeled DB sessions
+cd local-api
+.\.venv\Scripts\python.exe ..\scripts\pilot_metrics.py --ids 4,5,7,24,25,26,27,28
+```
+
+## Notes
+
+- Face match: bank API → Azure Face → GPU ArcFace; **fail-closed** if all fail
+- Spatial / temporal inference uses **MTCNN face crops** (aligned with FAS training)
+- Camera on mobile **requires HTTPS** (or localhost) when not on a secure context
+- Web capture is soft trust; native SDK + attestation is required for exact-device proof
+
+
+cd F:\Project\LivenessVerification\local-api
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 0.0.0.0 --port 8001 --env-file .env

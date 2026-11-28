@@ -1,0 +1,1022 @@
+{
+  "pack": "locked-live-replay-v1",
+  "scored_at": "2026-09-08T10:15:26.904283+00:00",
+  "candidate": "swin stage-3 upgrade 2026-09-08",
+  "promoted": true,
+  "limits": {
+    "far_max": 0.0,
+    "frr_max": 0.15
+  },
+  "ship": true,
+  "n_live": 32,
+  "n_replay": 33,
+  "false_rejects": 1,
+  "false_accepts": 0,
+  "FRR": 0.03125,
+  "FAR": 0.0,
+  "false_reject_ids": [
+    290
+  ],
+  "false_accept_ids": [],
+  "gates": {
+    "require_spatial": true,
+    "require_screen": true,
+    "require_temporal": true,
+    "spatial_thr": 0.5,
+    "spatial_min_pass": 0.6,
+    "temporal_thr": 0.45,
+    "screen_thr": 0.4
+  },
+  "sessions": [
+    {
+      "id": 273,
+      "label": "real",
+      "live_ok": true,
+      "reasons": [],
+      "spatial_median": 0.0002,
+      "spatial_pass_frac": 1.0,
+      "spatial_ok": true,
+      "temporal": 0.9134,
+      "temporal_ok": true,
+      "screen": 0.36,
+      "screen_ok": true,
+      "n_frames": 30
+    },
+    {
+      "id": 274,
+      "label": "real",
+      "live_ok": true,
+      "reasons": [],
+      "spatial_median": 0.0001,
+      "spatial_pass_frac": 1.0,
+      "spatial_ok": true,
+      "temporal": 0.904,
+      "temporal_ok": true,
+      "screen": 0.271,
+      "screen_ok": true,
+      "n_frames": 28
+    },
+    {
+      "id": 275,
+      "label": "real",
+      "live_ok": true,
+      "reasons": [],
+      "spatial_median": 0.0,
+      "spatial_pass_frac": 1.0,
+      "spatial_ok": true,
+      "temporal": 0.9069,
+      "temporal_ok": true,
+      "screen": 0.2098,
+      "screen_ok": true,
+      "n_frames": 30
+    },
+    {
+      "id": 276,
+      "label": "real",
+      "live_ok": true,
+      "reasons": [],
+      "spatial_median": 0.0,
+      "spatial_pass_frac": 1.0,
+      "spatial_ok": true,
+      "temporal": 0.8958,
+      "temporal_ok": true,
+      "screen": 0.36,
+      "screen_ok": true,
+      "n_frames": 30
+    },
+    {
+      "id": 277,
+      "label": "real",
+      "live_ok": true,
+      "reasons": [],
+      "spatial_median": 0.0,
+      "spatial_pass_frac": 1.0,
+      "spatial_ok": true,
+      "temporal": 0.8931,
+      "temporal_ok": true,
+      "screen": 0.3199,
+      "screen_ok": true,
+      "n_frames": 30
+    },
+    {
+      "id": 278,
+      "label": "real",
+      "live_ok": true,
+      "reasons": [],
+      "spatial_median": 0.0,
+      "spatial_pass_frac": 1.0,
+      "spatial_ok": true,
+      "temporal": 0.8734,
+      "temporal_ok": true,
+      "screen": 0.1119,
+      "screen_ok": true,
+      "n_frames": 30
+    },
+    {
+      "id": 279,
+      "label": "real",
+      "live_ok": true,
+      "reasons": [],
+      "spatial_median": 0.0002,
+      "spatial_pass_frac": 1.0,
+      "spatial_ok": true,
+      "temporal": 0.9211,
+      "temporal_ok": true,
+      "screen": 0.36,
+      "screen_ok": true,
+      "n_frames": 31
+    },
+    {
+      "id": 280,
+      "label": "real",
+      "live_ok": true,
+      "reasons": [],
+      "spatial_median": 0.0,
+      "spatial_pass_frac": 1.0,
+      "spatial_ok": true,
+      "temporal": 0.9059,
+      "temporal_ok": true,
+      "screen": 0.36,
+      "screen_ok": true,
+      "n_frames": 29
+    },
+    {
+      "id": 281,
+      "label": "real",
+      "live_ok": true,
+      "reasons": [],
+      "spatial_median": 0.0004,
+      "spatial_pass_frac": 1.0,
+      "spatial_ok": true,
+      "temporal": 0.8824,
+      "temporal_ok": true,
+      "screen": 0.36,
+      "screen_ok": true,
+      "n_frames": 31
+    },
+    {
+      "id": 282,
+      "label": "real",
+      "live_ok": true,
+      "reasons": [],
+      "spatial_median": 0.0001,
+      "spatial_pass_frac": 1.0,
+      "spatial_ok": true,
+      "temporal": 0.8804,
+      "temporal_ok": true,
+      "screen": 0.2429,
+      "screen_ok": true,
+      "n_frames": 30
+    },
+    {
+      "id": 283,
+      "label": "real",
+      "live_ok": true,
+      "reasons": [],
+      "spatial_median": 0.0,
+      "spatial_pass_frac": 1.0,
+      "spatial_ok": true,
+      "temporal": 0.893,
+      "temporal_ok": true,
+      "screen": 0.3374,
+      "screen_ok": true,
+      "n_frames": 30
+    },
+    {
+      "id": 284,
+      "label": "real",
+      "live_ok": true,
+      "reasons": [],
+      "spatial_median": 0.0,
+      "spatial_pass_frac": 1.0,
+      "spatial_ok": true,
+      "temporal": 0.8741,
+      "temporal_ok": true,
+      "screen": 0.36,
+      "screen_ok": true,
+      "n_frames": 27
+    },
+    {
+      "id": 285,
+      "label": "real",
+      "live_ok": true,
+      "reasons": [],
+      "spatial_median": 0.0,
+      "spatial_pass_frac": 1.0,
+      "spatial_ok": true,
+      "temporal": 0.9027,
+      "temporal_ok": true,
+      "screen": 0.3557,
+      "screen_ok": true,
+      "n_frames": 29
+    },
+    {
+      "id": 286,
+      "label": "real",
+      "live_ok": true,
+      "reasons": [],
+      "spatial_median": 0.0005,
+      "spatial_pass_frac": 1.0,
+      "spatial_ok": true,
+      "temporal": 0.8146,
+      "temporal_ok": true,
+      "screen": 0.36,
+      "screen_ok": true,
+      "n_frames": 24
+    },
+    {
+      "id": 287,
+      "label": "real",
+      "live_ok": true,
+      "reasons": [],
+      "spatial_median": 0.0002,
+      "spatial_pass_frac": 1.0,
+      "spatial_ok": true,
+      "temporal": 0.8841,
+      "temporal_ok": true,
+      "screen": 0.36,
+      "screen_ok": true,
+      "n_frames": 29
+    },
+    {
+      "id": 288,
+      "label": "real",
+      "live_ok": true,
+      "reasons": [],
+      "spatial_median": 0.0,
+      "spatial_pass_frac": 1.0,
+      "spatial_ok": true,
+      "temporal": 0.9027,
+      "temporal_ok": true,
+      "screen": 0.36,
+      "screen_ok": true,
+      "n_frames": 29
+    },
+    {
+      "id": 289,
+      "label": "real",
+      "live_ok": true,
+      "reasons": [],
+      "spatial_median": 0.0,
+      "spatial_pass_frac": 1.0,
+      "spatial_ok": true,
+      "temporal": 0.8974,
+      "temporal_ok": true,
+      "screen": 0.36,
+      "screen_ok": true,
+      "n_frames": 30
+    },
+    {
+      "id": 290,
+      "label": "real",
+      "live_ok": false,
+      "reasons": [
+        "SCREEN_REPLAY"
+      ],
+      "spatial_median": 0.0,
+      "spatial_pass_frac": 1.0,
+      "spatial_ok": true,
+      "temporal": 0.909,
+      "temporal_ok": true,
+      "screen": 0.55,
+      "screen_ok": false,
+      "n_frames": 29
+    },
+    {
+      "id": 291,
+      "label": "real",
+      "live_ok": true,
+      "reasons": [],
+      "spatial_median": 0.0002,
+      "spatial_pass_frac": 1.0,
+      "spatial_ok": true,
+      "temporal": 0.8139,
+      "temporal_ok": true,
+      "screen": 0.36,
+      "screen_ok": true,
+      "n_frames": 32
+    },
+    {
+      "id": 292,
+      "label": "real",
+      "live_ok": true,
+      "reasons": [],
+      "spatial_median": 0.0007,
+      "spatial_pass_frac": 1.0,
+      "spatial_ok": true,
+      "temporal": 0.837,
+      "temporal_ok": true,
+      "screen": 0.36,
+      "screen_ok": true,
+      "n_frames": 32
+    },
+    {
+      "id": 293,
+      "label": "real",
+      "live_ok": true,
+      "reasons": [],
+      "spatial_median": 0.0,
+      "spatial_pass_frac": 1.0,
+      "spatial_ok": true,
+      "temporal": 0.8298,
+      "temporal_ok": true,
+      "screen": 0.3238,
+      "screen_ok": true,
+      "n_frames": 31
+    },
+    {
+      "id": 294,
+      "label": "real",
+      "live_ok": true,
+      "reasons": [],
+      "spatial_median": 0.0002,
+      "spatial_pass_frac": 1.0,
+      "spatial_ok": true,
+      "temporal": 0.8912,
+      "temporal_ok": true,
+      "screen": 0.3169,
+      "screen_ok": true,
+      "n_frames": 31
+    },
+    {
+      "id": 295,
+      "label": "real",
+      "live_ok": true,
+      "reasons": [],
+      "spatial_median": 0.0,
+      "spatial_pass_frac": 1.0,
+      "spatial_ok": true,
+      "temporal": 0.78,
+      "temporal_ok": true,
+      "screen": 0.36,
+      "screen_ok": true,
+      "n_frames": 32
+    },
+    {
+      "id": 296,
+      "label": "real",
+      "live_ok": true,
+      "reasons": [],
+      "spatial_median": 0.0,
+      "spatial_pass_frac": 1.0,
+      "spatial_ok": true,
+      "temporal": 0.8156,
+      "temporal_ok": true,
+      "screen": 0.36,
+      "screen_ok": true,
+      "n_frames": 32
+    },
+    {
+      "id": 297,
+      "label": "real",
+      "live_ok": true,
+      "reasons": [],
+      "spatial_median": 0.0001,
+      "spatial_pass_frac": 1.0,
+      "spatial_ok": true,
+      "temporal": 0.8753,
+      "temporal_ok": true,
+      "screen": 0.36,
+      "screen_ok": true,
+      "n_frames": 32
+    },
+    {
+      "id": 298,
+      "label": "real",
+      "live_ok": true,
+      "reasons": [],
+      "spatial_median": 0.0,
+      "spatial_pass_frac": 1.0,
+      "spatial_ok": true,
+      "temporal": 0.8641,
+      "temporal_ok": true,
+      "screen": 0.36,
+      "screen_ok": true,
+      "n_frames": 32
+    },
+    {
+      "id": 299,
+      "label": "real",
+      "live_ok": true,
+      "reasons": [],
+      "spatial_median": 0.0,
+      "spatial_pass_frac": 1.0,
+      "spatial_ok": true,
+      "temporal": 0.8688,
+      "temporal_ok": true,
+      "screen": 0.36,
+      "screen_ok": true,
+      "n_frames": 32
+    },
+    {
+      "id": 300,
+      "label": "real",
+      "live_ok": true,
+      "reasons": [],
+      "spatial_median": 0.0001,
+      "spatial_pass_frac": 1.0,
+      "spatial_ok": true,
+      "temporal": 0.8463,
+      "temporal_ok": true,
+      "screen": 0.36,
+      "screen_ok": true,
+      "n_frames": 32
+    },
+    {
+      "id": 301,
+      "label": "real",
+      "live_ok": true,
+      "reasons": [],
+      "spatial_median": 0.0001,
+      "spatial_pass_frac": 1.0,
+      "spatial_ok": true,
+      "temporal": 0.8702,
+      "temporal_ok": true,
+      "screen": 0.36,
+      "screen_ok": true,
+      "n_frames": 32
+    },
+    {
+      "id": 302,
+      "label": "real",
+      "live_ok": true,
+      "reasons": [],
+      "spatial_median": 0.0008,
+      "spatial_pass_frac": 1.0,
+      "spatial_ok": true,
+      "temporal": 0.7998,
+      "temporal_ok": true,
+      "screen": 0.3588,
+      "screen_ok": true,
+      "n_frames": 24
+    },
+    {
+      "id": 303,
+      "label": "real",
+      "live_ok": true,
+      "reasons": [],
+      "spatial_median": 0.0002,
+      "spatial_pass_frac": 1.0,
+      "spatial_ok": true,
+      "temporal": 0.698,
+      "temporal_ok": true,
+      "screen": 0.3324,
+      "screen_ok": true,
+      "n_frames": 32
+    },
+    {
+      "id": 304,
+      "label": "real",
+      "live_ok": true,
+      "reasons": [],
+      "spatial_median": 0.0,
+      "spatial_pass_frac": 1.0,
+      "spatial_ok": true,
+      "temporal": 0.885,
+      "temporal_ok": true,
+      "screen": 0.0831,
+      "screen_ok": true,
+      "n_frames": 32
+    },
+    {
+      "id": 4,
+      "label": "spoof",
+      "live_ok": false,
+      "reasons": [
+        "SPATIAL_NOT_LIVE"
+      ],
+      "spatial_median": 1.0,
+      "spatial_pass_frac": 0.0,
+      "spatial_ok": false,
+      "temporal": 0.6604,
+      "temporal_ok": true,
+      "screen": 0.36,
+      "screen_ok": true,
+      "n_frames": 300
+    },
+    {
+      "id": 6,
+      "label": "spoof",
+      "live_ok": false,
+      "reasons": [
+        "SPATIAL_NOT_LIVE"
+      ],
+      "spatial_median": 0.9999,
+      "spatial_pass_frac": 0.0,
+      "spatial_ok": false,
+      "temporal": 0.7969,
+      "temporal_ok": true,
+      "screen": 0.36,
+      "screen_ok": true,
+      "n_frames": 299
+    },
+    {
+      "id": 8,
+      "label": "spoof",
+      "live_ok": false,
+      "reasons": [
+        "SPATIAL_NOT_LIVE",
+        "SCREEN_REPLAY",
+        "TEMPORAL_NOT_LIVE"
+      ],
+      "spatial_median": 1.0,
+      "spatial_pass_frac": 0.0,
+      "spatial_ok": false,
+      "temporal": 0.011,
+      "temporal_ok": false,
+      "screen": 0.6365,
+      "screen_ok": false,
+      "n_frames": 195
+    },
+    {
+      "id": 24,
+      "label": "spoof",
+      "live_ok": false,
+      "reasons": [
+        "SPATIAL_NOT_LIVE"
+      ],
+      "spatial_median": 0.9793,
+      "spatial_pass_frac": 0.0,
+      "spatial_ok": false,
+      "temporal": 0.7647,
+      "temporal_ok": true,
+      "screen": 0.36,
+      "screen_ok": true,
+      "n_frames": 32
+    },
+    {
+      "id": 28,
+      "label": "spoof",
+      "live_ok": false,
+      "reasons": [
+        "SPATIAL_NOT_LIVE",
+        "SCREEN_REPLAY"
+      ],
+      "spatial_median": 0.9999,
+      "spatial_pass_frac": 0.0,
+      "spatial_ok": false,
+      "temporal": 0.4757,
+      "temporal_ok": true,
+      "screen": 0.62,
+      "screen_ok": false,
+      "n_frames": 32
+    },
+    {
+      "id": 34,
+      "label": "spoof",
+      "live_ok": false,
+      "reasons": [
+        "SPATIAL_NOT_LIVE",
+        "SCREEN_REPLAY"
+      ],
+      "spatial_median": 1.0,
+      "spatial_pass_frac": 0.0,
+      "spatial_ok": false,
+      "temporal": 0.5029,
+      "temporal_ok": true,
+      "screen": 0.6283,
+      "screen_ok": false,
+      "n_frames": 32
+    },
+    {
+      "id": 35,
+      "label": "spoof",
+      "live_ok": false,
+      "reasons": [
+        "SPATIAL_NOT_LIVE"
+      ],
+      "spatial_median": 0.9997,
+      "spatial_pass_frac": 0.0,
+      "spatial_ok": false,
+      "temporal": 0.6386,
+      "temporal_ok": true,
+      "screen": 0.3995,
+      "screen_ok": true,
+      "n_frames": 32
+    },
+    {
+      "id": 42,
+      "label": "spoof",
+      "live_ok": false,
+      "reasons": [
+        "SPATIAL_NOT_LIVE"
+      ],
+      "spatial_median": 0.9864,
+      "spatial_pass_frac": 0.0,
+      "spatial_ok": false,
+      "temporal": 0.8517,
+      "temporal_ok": true,
+      "screen": 0.36,
+      "screen_ok": true,
+      "n_frames": 32
+    },
+    {
+      "id": 43,
+      "label": "spoof",
+      "live_ok": false,
+      "reasons": [
+        "SPATIAL_NOT_LIVE"
+      ],
+      "spatial_median": 0.9932,
+      "spatial_pass_frac": 0.0,
+      "spatial_ok": false,
+      "temporal": 0.8305,
+      "temporal_ok": true,
+      "screen": 0.36,
+      "screen_ok": true,
+      "n_frames": 31
+    },
+    {
+      "id": 49,
+      "label": "spoof",
+      "live_ok": false,
+      "reasons": [
+        "SPATIAL_NOT_LIVE"
+      ],
+      "spatial_median": 0.9916,
+      "spatial_pass_frac": 0.0,
+      "spatial_ok": false,
+      "temporal": 0.8203,
+      "temporal_ok": true,
+      "screen": 0.36,
+      "screen_ok": true,
+      "n_frames": 32
+    },
+    {
+      "id": 63,
+      "label": "spoof",
+      "live_ok": false,
+      "reasons": [
+        "SPATIAL_NOT_LIVE",
+        "SCREEN_REPLAY"
+      ],
+      "spatial_median": 1.0,
+      "spatial_pass_frac": 0.0,
+      "spatial_ok": false,
+      "temporal": 0.6051,
+      "temporal_ok": true,
+      "screen": 0.4302,
+      "screen_ok": false,
+      "n_frames": 32
+    },
+    {
+      "id": 64,
+      "label": "spoof",
+      "live_ok": false,
+      "reasons": [
+        "SPATIAL_NOT_LIVE",
+        "SCREEN_REPLAY"
+      ],
+      "spatial_median": 0.9999,
+      "spatial_pass_frac": 0.0,
+      "spatial_ok": false,
+      "temporal": 0.5039,
+      "temporal_ok": true,
+      "screen": 0.4599,
+      "screen_ok": false,
+      "n_frames": 32
+    },
+    {
+      "id": 120,
+      "label": "spoof",
+      "live_ok": false,
+      "reasons": [
+        "SPATIAL_NOT_LIVE",
+        "SCREEN_REPLAY"
+      ],
+      "spatial_median": 0.7024,
+      "spatial_pass_frac": 0.167,
+      "spatial_ok": false,
+      "temporal": 0.8285,
+      "temporal_ok": true,
+      "screen": 0.713,
+      "screen_ok": false,
+      "n_frames": 24
+    },
+    {
+      "id": 146,
+      "label": "spoof",
+      "live_ok": false,
+      "reasons": [
+        "SPATIAL_NOT_LIVE",
+        "SCREEN_REPLAY"
+      ],
+      "spatial_median": 0.9961,
+      "spatial_pass_frac": 0.0,
+      "spatial_ok": false,
+      "temporal": 0.899,
+      "temporal_ok": true,
+      "screen": 0.6359,
+      "screen_ok": false,
+      "n_frames": 28
+    },
+    {
+      "id": 188,
+      "label": "spoof",
+      "live_ok": false,
+      "reasons": [
+        "SPATIAL_NOT_LIVE",
+        "SCREEN_REPLAY"
+      ],
+      "spatial_median": 0.9749,
+      "spatial_pass_frac": 0.0,
+      "spatial_ok": false,
+      "temporal": 0.8632,
+      "temporal_ok": true,
+      "screen": 0.55,
+      "screen_ok": false,
+      "n_frames": 29
+    },
+    {
+      "id": 217,
+      "label": "spoof",
+      "live_ok": false,
+      "reasons": [
+        "SPATIAL_NOT_LIVE",
+        "SCREEN_REPLAY"
+      ],
+      "spatial_median": 0.9997,
+      "spatial_pass_frac": 0.0,
+      "spatial_ok": false,
+      "temporal": 0.7678,
+      "temporal_ok": true,
+      "screen": 0.645,
+      "screen_ok": false,
+      "n_frames": 30
+    },
+    {
+      "id": 220,
+      "label": "spoof",
+      "live_ok": false,
+      "reasons": [
+        "SPATIAL_NOT_LIVE",
+        "SCREEN_REPLAY"
+      ],
+      "spatial_median": 0.9928,
+      "spatial_pass_frac": 0.0,
+      "spatial_ok": false,
+      "temporal": 0.8018,
+      "temporal_ok": true,
+      "screen": 0.5923,
+      "screen_ok": false,
+      "n_frames": 31
+    },
+    {
+      "id": 221,
+      "label": "spoof",
+      "live_ok": false,
+      "reasons": [
+        "SCREEN_REPLAY"
+      ],
+      "spatial_median": 0.2428,
+      "spatial_pass_frac": 0.833,
+      "spatial_ok": true,
+      "temporal": 0.8184,
+      "temporal_ok": true,
+      "screen": 0.6367,
+      "screen_ok": false,
+      "n_frames": 28
+    },
+    {
+      "id": 222,
+      "label": "spoof",
+      "live_ok": false,
+      "reasons": [
+        "SPATIAL_NOT_LIVE"
+      ],
+      "spatial_median": 0.5461,
+      "spatial_pass_frac": 0.5,
+      "spatial_ok": false,
+      "temporal": 0.8657,
+      "temporal_ok": true,
+      "screen": 0.36,
+      "screen_ok": true,
+      "n_frames": 30
+    },
+    {
+      "id": 223,
+      "label": "spoof",
+      "live_ok": false,
+      "reasons": [
+        "SPATIAL_NOT_LIVE",
+        "SCREEN_REPLAY"
+      ],
+      "spatial_median": 0.9954,
+      "spatial_pass_frac": 0.0,
+      "spatial_ok": false,
+      "temporal": 0.8251,
+      "temporal_ok": true,
+      "screen": 0.58,
+      "screen_ok": false,
+      "n_frames": 30
+    },
+    {
+      "id": 225,
+      "label": "spoof",
+      "live_ok": false,
+      "reasons": [
+        "SPATIAL_NOT_LIVE"
+      ],
+      "spatial_median": 0.9577,
+      "spatial_pass_frac": 0.167,
+      "spatial_ok": false,
+      "temporal": 0.9068,
+      "temporal_ok": true,
+      "screen": 0.36,
+      "screen_ok": true,
+      "n_frames": 31
+    },
+    {
+      "id": 227,
+      "label": "spoof",
+      "live_ok": false,
+      "reasons": [
+        "SPATIAL_NOT_LIVE"
+      ],
+      "spatial_median": 0.8869,
+      "spatial_pass_frac": 0.167,
+      "spatial_ok": false,
+      "temporal": 0.8582,
+      "temporal_ok": true,
+      "screen": 0.36,
+      "screen_ok": true,
+      "n_frames": 32
+    },
+    {
+      "id": 232,
+      "label": "spoof",
+      "live_ok": false,
+      "reasons": [
+        "SPATIAL_NOT_LIVE"
+      ],
+      "spatial_median": 0.993,
+      "spatial_pass_frac": 0.0,
+      "spatial_ok": false,
+      "temporal": 0.8512,
+      "temporal_ok": true,
+      "screen": 0.36,
+      "screen_ok": true,
+      "n_frames": 30
+    },
+    {
+      "id": 234,
+      "label": "spoof",
+      "live_ok": false,
+      "reasons": [
+        "SPATIAL_NOT_LIVE"
+      ],
+      "spatial_median": 0.9796,
+      "spatial_pass_frac": 0.0,
+      "spatial_ok": false,
+      "temporal": 0.822,
+      "temporal_ok": true,
+      "screen": 0.36,
+      "screen_ok": true,
+      "n_frames": 32
+    },
+    {
+      "id": 235,
+      "label": "spoof",
+      "live_ok": false,
+      "reasons": [
+        "SPATIAL_NOT_LIVE"
+      ],
+      "spatial_median": 0.7441,
+      "spatial_pass_frac": 0.167,
+      "spatial_ok": false,
+      "temporal": 0.8923,
+      "temporal_ok": true,
+      "screen": 0.36,
+      "screen_ok": true,
+      "n_frames": 28
+    },
+    {
+      "id": 257,
+      "label": "spoof",
+      "live_ok": false,
+      "reasons": [
+        "SPATIAL_NOT_LIVE"
+      ],
+      "spatial_median": 0.9945,
+      "spatial_pass_frac": 0.0,
+      "spatial_ok": false,
+      "temporal": 0.9152,
+      "temporal_ok": true,
+      "screen": 0.36,
+      "screen_ok": true,
+      "n_frames": 25
+    },
+    {
+      "id": 259,
+      "label": "spoof",
+      "live_ok": false,
+      "reasons": [
+        "SPATIAL_NOT_LIVE"
+      ],
+      "spatial_median": 0.9201,
+      "spatial_pass_frac": 0.167,
+      "spatial_ok": false,
+      "temporal": 0.9033,
+      "temporal_ok": true,
+      "screen": 0.36,
+      "screen_ok": true,
+      "n_frames": 28
+    },
+    {
+      "id": 260,
+      "label": "spoof",
+      "live_ok": false,
+      "reasons": [
+        "SPATIAL_NOT_LIVE"
+      ],
+      "spatial_median": 0.9807,
+      "spatial_pass_frac": 0.0,
+      "spatial_ok": false,
+      "temporal": 0.865,
+      "temporal_ok": true,
+      "screen": 0.36,
+      "screen_ok": true,
+      "n_frames": 30
+    },
+    {
+      "id": 264,
+      "label": "spoof",
+      "live_ok": false,
+      "reasons": [
+        "SPATIAL_NOT_LIVE"
+      ],
+      "spatial_median": 0.9934,
+      "spatial_pass_frac": 0.0,
+      "spatial_ok": false,
+      "temporal": 0.8086,
+      "temporal_ok": true,
+      "screen": 0.36,
+      "screen_ok": true,
+      "n_frames": 25
+    },
+    {
+      "id": 266,
+      "label": "spoof",
+      "live_ok": false,
+      "reasons": [
+        "SPATIAL_NOT_LIVE"
+      ],
+      "spatial_median": 0.7643,
+      "spatial_pass_frac": 0.167,
+      "spatial_ok": false,
+      "temporal": 0.8777,
+      "temporal_ok": true,
+      "screen": 0.3484,
+      "screen_ok": true,
+      "n_frames": 27
+    },
+    {
+      "id": 267,
+      "label": "spoof",
+      "live_ok": false,
+      "reasons": [
+        "SPATIAL_NOT_LIVE"
+      ],
+      "spatial_median": 0.9946,
+      "spatial_pass_frac": 0.0,
+      "spatial_ok": false,
+      "temporal": 0.8916,
+      "temporal_ok": true,
+      "screen": 0.3416,
+      "screen_ok": true,
+      "n_frames": 27
+    },
+    {
+      "id": 268,
+      "label": "spoof",
+      "live_ok": false,
+      "reasons": [
+        "SPATIAL_NOT_LIVE"
+      ],
+      "spatial_median": 0.8853,
+      "spatial_pass_frac": 0.0,
+      "spatial_ok": false,
+      "temporal": 0.8821,
+      "temporal_ok": true,
+      "screen": 0.36,
+      "screen_ok": true,
+      "n_frames": 27
+    },
+    {
+      "id": 270,
+      "label": "spoof",
+      "live_ok": false,
+      "reasons": [
+        "SPATIAL_NOT_LIVE"
+      ],
+      "spatial_median": 0.6248,
+      "spatial_pass_frac": 0.167,
+      "spatial_ok": false,
+      "temporal": 0.8748,
+      "temporal_ok": true,
+      "screen": 0.2825,
+      "screen_ok": true,
+      "n_frames": 27
+    }
+  ]
+}
